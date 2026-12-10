@@ -1,6 +1,13 @@
 Changelog
 =========
 
+## TBD
+
+### Fixes
+
+* Avoid calling the deprecated `ReflectionProperty::setAccessible()` on PHP 8.1+, removing a deprecation notice on PHP 8.5
+  [#589](https://github.com/bugsnag/bugsnag-laravel/pull/589)
+
 ## v2.31.0 (2026-09-10)
 
 * Ensure Octane workers reset queue tracking and reporting state between lifecycle events [#579](https://github.com/bugsnag/bugsnag-laravel/pull/579)
