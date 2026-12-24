@@ -18,6 +18,9 @@ COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 RUN cp .env.example .env
 RUN docker-php-ext-install sockets pcntl posix
+# Allow composer to install the pinned Octane versions under test, which have
+# security advisories. Only affects these test images, not the SDK.
+ENV COMPOSER_NO_SECURITY_BLOCKING=1
 RUN composer install --no-dev
 
 ARG OCTANE_VERSION
