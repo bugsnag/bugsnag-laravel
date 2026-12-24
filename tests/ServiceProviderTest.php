@@ -13,6 +13,7 @@ use Bugsnag\FeatureFlag;
 use Bugsnag\Report;
 use Bugsnag\PsrLogger\BugsnagLogger;
 use Bugsnag\PsrLogger\MultiLogger as BaseMultiLogger;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Contracts\Logging\Log;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +22,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ServiceProviderTest extends AbstractTestCase
 {
+    /**
+     * Placeholder email for test fixtures (reserved example.com domain).
+     *
+     * @var string
+     */
+    const TEST_USER_EMAIL = 'hello@example.com';
+
     /**
      * An Application instance provided by the parent test case.
      *
@@ -625,5 +633,38 @@ class ServiceProviderTest extends AbstractTestCase
 
         $this->assertSame($expectedContext, $actualContext);
         $this->assertSame($expectedHiddenContext, $actualHiddenContext);
+    }
+
+    public function testItSetsUserFromGenericUserAttributes()
+    {
+        $attributes = ['id' => 123, 'name' => 'Example User', 'email' => self::TEST_USER_EMAIL];
+
+        $this->app['auth']->setUser(new GenericUser($attributes));
+
+        /** @var Client $client */
+        $client = $this->app->make(Client::class);
+
+        $deprecations = [];
+        set_error_handler(function ($errno, $errstr) use (&$deprecations) {
+            $deprecations[] = $errstr;
+
+            return true;
+        }, E_DEPRECATED | E_USER_DEPRECATED);
+
+        $actual = null;
+
+        try {
+            $client->notifyException(
+                new \Exception('hello'),
+                function (Report $report) use (&$actual) {
+                    $actual = $report->getUser();
+                }
+            );
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame($attributes, $actual);
+        $this->assertSame([], $deprecations);
     }
 }

@@ -447,7 +447,9 @@ class BugsnagServiceProvider extends ServiceProvider
                     if ($user instanceof GenericUser) {
                         $reflection = new ReflectionClass($user);
                         $property = $reflection->getProperty('attributes');
-                        $property->setAccessible(true);
+                        if (PHP_VERSION_ID < 80100) {
+                            $property->setAccessible(true);
+                        }
 
                         return $property->getValue($user);
                     }
