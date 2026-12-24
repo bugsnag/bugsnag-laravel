@@ -31,7 +31,10 @@ RUN composer require laravel/octane:$OCTANE_VERSION
 ARG ROADRUNNER_CLI_VERSION
 RUN composer require spiral/roadrunner-cli:$ROADRUNNER_CLI_VERSION
 
-RUN ./vendor/bin/rr get-binary
+# RoadRunner 3.x fails Octane's ">= 2023.3.0" version check (so Octane tries
+# to re-download the latest binary on start), and 3.2+ also publishes .rpm
+# files that roadrunner-cli 2.7 cannot open, so stay on the 2025.1 line
+RUN ./vendor/bin/rr get-binary --filter="^2025.1"
 RUN php artisan key:generate
 RUN php artisan octane:install --server=roadrunner
 
