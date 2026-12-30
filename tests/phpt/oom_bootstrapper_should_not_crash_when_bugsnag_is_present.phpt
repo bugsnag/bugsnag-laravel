@@ -17,18 +17,28 @@ class FakeClient
     }
 }
 
+class FakeContainer
+{
+    public function bound($abstract)
+    {
+        echo "'bound' was called!\n";
+
+        return $abstract === 'bugsnag';
+    }
+}
+
 function app($alias = null) {
     echo "'app' was called!\n";
+
+    if ($alias === null) {
+        return new FakeContainer();
+    }
 
     if ($alias === 'bugsnag') {
         return new FakeClient();
     }
 
-    if ($alias !== null) {
-        throw new UnexpectedValueException("Unknown alias '{$alias}' given");
-    }
-
-    throw new BadFunctionCallException("This fake 'app' should always be called with an alias");
+    throw new UnexpectedValueException("Unknown alias '{$alias}' given");
 }
 
 require __DIR__.'/../../src/OomBootstrapper.php';
@@ -62,6 +72,8 @@ if (PHP_VERSION_ID >= 80500) {
 ?>
 --EXPECTF--
 Fatal error: Allowed memory size of %d bytes exhausted (tried to allocate %d bytes) in %s on line %d
+'app' was called!
+'bound' was called!
 'app' was called!
 'getMemoryLimitIncrease' was called!
 'getMemoryLimitIncrease' was called!

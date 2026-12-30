@@ -6,6 +6,7 @@ Changelog
 ### Fixes
 
 * Avoid a deprecation warning from `ReflectionProperty::setAccessible()` on PHP 8.5 when resolving `GenericUser` attributes [#589](https://github.com/bugsnag/bugsnag-laravel/pull/589)
+* Register the `OomBootstrapper` shutdown function only once, and don't crash when `bugsnag` is not bound in the container [#595](https://github.com/bugsnag/bugsnag-laravel/pull/595)
 
 ## v2.31.0 (2026-09-10)
 
