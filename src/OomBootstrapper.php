@@ -24,6 +24,13 @@ class OomBootstrapper
     private $oomRegex = '/^Allowed memory size of (\d+) bytes exhausted \(tried to allocate \d+ bytes\)/';
 
     /**
+     * Whether the shutdown function has already been registered.
+     *
+     * @var bool
+     */
+    private static $registered = false;
+
+    /**
      * Allow Bugsnag to handle OOMs by registering a shutdown function that
      * increases the memory limit. This must happen before Laravel's shutdown
      * function is registered or it will have no effect.
@@ -32,6 +39,12 @@ class OomBootstrapper
      */
     public function bootstrap()
     {
+        if (self::$registered) {
+            return;
+        }
+
+        self::$registered = true;
+
         $this->reservedMemory = str_repeat(' ', 1024 * 256);
 
         register_shutdown_function(function () {
@@ -50,7 +63,7 @@ class OomBootstrapper
             }
 
             /** @var \Bugsnag\Client|null $client */
-            $client = app('bugsnag');
+            $client = app()->bound('bugsnag') ? app('bugsnag') : null;
 
             // If the client exists and memory increase is enabled, bump the
             // memory limit so we can report it. The client can be missing when

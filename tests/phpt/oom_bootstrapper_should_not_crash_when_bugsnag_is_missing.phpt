@@ -5,18 +5,24 @@ The OomBootstrapper should not crash when bugsnag is not in the DI container
 
 use Bugsnag\BugsnagLaravel\OomBootstrapper;
 
+class FakeContainer
+{
+    public function bound($abstract)
+    {
+        echo "'bound' was called!\n";
+
+        return false;
+    }
+}
+
 function app($alias = null) {
     echo "'app' was called!\n";
 
-    if ($alias === 'bugsnag') {
-        return null;
+    if ($alias === null) {
+        return new FakeContainer();
     }
 
-    if ($alias !== null) {
-        throw new UnexpectedValueException("Unknown alias '{$alias}' given");
-    }
-
-    throw new BadFunctionCallException("This fake 'app' should always be called with an alias");
+    throw new UnexpectedValueException("Unknown alias '{$alias}' given");
 }
 
 require __DIR__.'/../../src/OomBootstrapper.php';
@@ -51,3 +57,4 @@ if (PHP_VERSION_ID >= 80500) {
 --EXPECTF--
 Fatal error: Allowed memory size of %d bytes exhausted (tried to allocate %d bytes) in %s on line %d
 'app' was called!
+'bound' was called!
