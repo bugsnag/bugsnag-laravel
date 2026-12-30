@@ -37,7 +37,9 @@ class OctaneEventSubscriberTest extends AbstractTestCase
         $this->assertSame('Queue', $client->getConfig()->getAppData()['type'], 'Precondition: fallback type should be Queue before cleanup');
 
         $cleanup = new ReflectionMethod(OctaneEventSubscriber::class, 'cleanup');
-        $cleanup->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $cleanup->setAccessible(true);
+        }
         $cleanup->invoke(new OctaneEventSubscriber());
 
         $this->assertNull($tracker->get(), 'Tracker should be cleared after cleanup');
